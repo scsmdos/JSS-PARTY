@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { FaChevronRight, FaHome } from 'react-icons/fa'
 
+// Navbar is fixed ~64px tall. We account for it so the visible area is properly centered.
+const NAVBAR_HEIGHT = 64
+
 export default function PageHero({ title, breadcrumb = [] }) {
   const NAVBAR_HEIGHT = '64px'
-  const HERO_HEIGHT = '110px' // Reduced height to remove unnecessary space
+  const HERO_HEIGHT = '130px'
 
   return (
     <section
@@ -15,10 +18,10 @@ export default function PageHero({ title, breadcrumb = [] }) {
         background: 'linear-gradient(to right, #FFEEEE, #ffffff, #FFF3CC)',
         borderBottom: '1px solid rgba(159,18,57,0.08)',
         marginTop: NAVBAR_HEIGHT,                 // clear the fixed navbar
-        height: HERO_HEIGHT,                       // now 110px total
+        height: '110px',                         // reduced height for tighter look
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',                  // center vertically
+        justifyContent: 'center',                  // center vertically across everything
       }}
     >
       {/* Decorative blobs */}
@@ -39,44 +42,44 @@ export default function PageHero({ title, breadcrumb = [] }) {
           textAlign: 'center'                     // center text
         }}
       >
-        {/* Breadcrumb - Slightly tighter */}
+        {/* Breadcrumb */}
         <nav
           style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'center',             // center breadcrumb horizontally
             gap: '6px',
-            fontSize: '9px',
+            fontSize: '10px',
             fontWeight: 700,
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
             color: '#94a3b8',
-            marginBottom: '2px', // Tighter space
+            marginBottom: '4px',
           }}
         >
           <Link
             to="/"
             style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#94a3b8', textDecoration: 'none' }}
           >
-            <FaHome style={{ color: 'rgba(159,18,57,0.5)', fontSize: '10px' }} />
+            <FaHome style={{ color: 'rgba(159,18,57,0.5)', fontSize: '11px' }} />
             <span>Home</span>
           </Link>
           {breadcrumb.map((crumb, i) => (
             <React.Fragment key={i}>
-              <FaChevronRight style={{ color: '#cbd5e1', fontSize: '7px' }} />
+              <FaChevronRight style={{ color: '#cbd5e1', fontSize: '8px' }} />
               <span style={{ color: 'rgba(159,18,57,0.7)' }}>{crumb.label}</span>
             </React.Fragment>
           ))}
         </nav>
 
-        {/* Title - Bigger font size as requested */}
+        {/* Title */}
         <motion.h1
           style={{
             fontWeight: 900,
             color: '#7A0000',
             lineHeight: 1.1,
             margin: 0,
-            fontSize: 'clamp(24px, 4.5vw, 32px)', // Increased size
+            fontSize: 'clamp(20px, 3.5vw, 26px)', // Responsive size
             fontFamily: 'inherit',
           }}
           initial={{ opacity: 0, y: 5 }}
