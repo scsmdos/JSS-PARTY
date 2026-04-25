@@ -15,7 +15,7 @@ const NAV_ITEMS = [
   { to: '/member/location',   label: 'Location',         icon: FiMapPin },
   { to: '/member/family',     label: 'Family Members',   icon: FiUsers },
   { to: '/member/social',     label: 'Social Media',     icon: FiShare2 },
-  { to: '/member/card',       label: 'Identity Card',    icon: FiCreditCard },
+  { to: '/member/card',       label: 'Membership Card',  icon: FiCreditCard },
   { to: '/member/refer',      label: 'Refer',            icon: FiGift },
 ];
 

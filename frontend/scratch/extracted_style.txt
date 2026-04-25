@@ -1,0 +1,2 @@
+"          {/* Desktop Grid Layout */}\n          <div className=\"hidden lg:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 mb-20\">\n            {leaders.map((l, i) => (\n              <div\n                key={l.name}\n                onClick={() 
+<truncated 3725 bytes>

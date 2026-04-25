@@ -31,6 +31,7 @@ const JoinUs     = lazy(() => import('./pages/JoinUs'))
 const Donate     = lazy(() => import('./pages/Donate'))
 const Contact    = lazy(() => import('./pages/Contact'))
 const FAQ        = lazy(() => import('./pages/FAQ'))
+const VerifyProfile = lazy(() => import('./pages/VerifyProfile'))
 
 // ── Member Portal (Lazy) ──────────────────────────────────────────────────────
 const MemberLayout   = lazy(() => import('./member/components/MemberLayout'))
@@ -89,6 +90,7 @@ function PublicSite() {
             <Route path="/donate"     element={<Donate />} />
             <Route path="/contact"    element={<Contact />} />
             <Route path="/faq"        element={<FAQ />} />
+            <Route path="/verify/:member_id" element={<VerifyProfile />} />
           </Routes>
         </Suspense>
       </AnimatePresence>

@@ -4,12 +4,14 @@ import html2canvas from 'html2canvas';
 import { QRCodeCanvas } from 'qrcode.react';
 import toast from 'react-hot-toast';
 import { getCard } from '../../api/memberApi';
+import { useAuth } from '../../contexts/AuthContext';
 import logo from '../../assets/logo.png';
 
 const CARD_W = 440;
 const CARD_H = 245;
 
 export default function MemberCard() {
+  const { member } = useAuth();
   const [card, setCard]       = useState(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
@@ -65,7 +67,17 @@ export default function MemberCard() {
     </div>
   );
 
-  if (!card?.member_id) {
+  // Calculate strict completion locally using full member profile
+  const isBasicInfoDone = !!(member?.full_name && member?.dob && member?.gender && member?.occupation && member?.email && member?.voter_id);
+  const isAddressDone   = !!(member?.state && member?.district && member?.block && member?.village_ward);
+  const isPhotoDone     = !!member?.photo_url;
+  const isFamilyDone    = !!(member?.family_members_count > 0);
+  const isSocialDone    = !!(member?.social_profiles_count > 0);
+
+  const completedCount = [isBasicInfoDone, isAddressDone, isPhotoDone, isFamilyDone, isSocialDone].filter(Boolean).length;
+  const percentage = Math.round((completedCount / 5) * 100);
+
+  if (!card?.member_id || percentage < 80) {
     return (
       <div className="max-w-xl">
         <div className="bg-amber-50 border-2 border-amber-200 p-6 rounded-2xl flex gap-4 items-start">
@@ -75,7 +87,7 @@ export default function MemberCard() {
           <div>
             <h3 className="font-heading font-black text-amber-800 uppercase tracking-tight mb-1 text-sm sm:text-base">Profile Incomplete</h3>
             <p className="text-[12px] sm:text-sm font-medium text-amber-700/80 leading-relaxed">
-              Please complete your <strong>Personal Information</strong> and <strong>Location Details</strong> to generate your official identity card.
+              Please complete at least <strong>80% of your profile</strong> to generate your official identity card. Make sure all fields in <strong>Personal Info</strong> are filled.
             </p>
           </div>
         </div>
@@ -86,7 +98,7 @@ export default function MemberCard() {
   return (
     <div className="max-w-5xl space-y-6">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-        <h2 className="font-heading text-lg font-black text-gray-800 tracking-tight">Identity Card</h2>
+        <h2 className="font-heading text-lg font-black text-gray-800 tracking-tight">Membership Card</h2>
         <button onClick={downloadCard} disabled={downloading} className="bg-gold-500 text-maroon-950 hover:bg-gold-400 disabled:bg-gray-200 px-8 py-2.5 rounded-xl text-xs font-black transition-all shadow-lg active:scale-95 flex items-center gap-2 uppercase tracking-wider mx-auto sm:mx-0">
           {downloading ? <Spinner /> : <><FiDownload size={14} /><span>Download PNG</span></>}
         </button>
@@ -132,25 +144,25 @@ export default function MemberCard() {
                 </div>
 
                 {/* Header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', position: 'relative' }}>
-                  <div style={{ background: '#fff', padding: '5px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px', position: 'relative', width: '100%', minHeight: '42px' }}>
+                  <div style={{ background: '#fff', padding: '5px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <img src={logo} alt="JSS" style={{ height: '32px', width: '32px', objectFit: 'contain' }} />
                   </div>
-                  <div>
-                    <p style={{ color: '#eab308', fontWeight: 800, fontSize: '13px', letterSpacing: '0.05em', lineHeight: 1.1 }}>JHARKHAND SEVA SHAKTI</p>
+                  <div style={{ flex: 1, display: 'flex', alignItems: 'center', alignSelf: 'stretch' }}>
+                    <p style={{ color: '#eab308', fontWeight: 800, fontSize: '13px', letterSpacing: '0.05em', lineHeight: 1.2, margin: 0, paddingTop: '2px' }}>JHARKHAND SEVA SHAKTI</p>
                   </div>
-                  <div style={{ marginLeft: 'auto', background: 'rgba(234, 179, 8, 0.15)', padding: '4px 12px', borderLeft: '2px solid #eab308' }}>
-                    <p style={{ color: '#eab308', fontSize: '9px', fontWeight: 900, letterSpacing: '1px' }}>VOLUNTEER</p>
+                  <div style={{ background: 'rgba(234, 179, 8, 0.15)', padding: '0 12px', height: '26px', borderLeft: '2px solid #eab308', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <p style={{ color: '#eab308', fontSize: '9px', fontWeight: 900, letterSpacing: '1px', margin: 0, lineHeight: 1 }}>MEMBER</p>
                   </div>
                 </div>
 
                 {/* Divider */}
-                <div style={{ height: '1px', background: 'rgba(234, 179, 8, 0.25)', marginBottom: '16px' }} />
+                <div style={{ height: '1px', background: 'rgba(234, 179, 8, 0.25)', marginBottom: '16px', width: '100%' }} />
 
                 {/* Body */}
-                <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+                <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', width: '100%' }}>
                   {/* Photo */}
-                  <div style={{ width: '80px', height: '100px', background: '#fff', border: '1.5px solid #eab308', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px' }}>
+                  <div style={{ width: '80px', height: '80px', background: '#fff', border: '1.5px solid #eab308', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px' }}>
                     {card.photo_url
                       ? <img src={card.photo_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" />
                       : <span style={{ color: '#15803d', fontWeight: 800, fontSize: '32px' }}>{card.full_name?.charAt(0)}</span>
@@ -158,9 +170,18 @@ export default function MemberCard() {
                   </div>
 
                   {/* Details */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ color: '#fff', fontWeight: 800, fontSize: '16px', marginBottom: '6px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{card.full_name?.toUpperCase()}</p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ flex: 1, minWidth: 0, paddingRight: '8px' }}>
+                    <p style={{ 
+                      color: '#fff', 
+                      fontWeight: 800, 
+                      fontSize: card.full_name?.length > 20 ? '13px' : '15px', 
+                      marginBottom: '8px', 
+                      lineHeight: 'normal',
+                      textTransform: 'uppercase'
+                    }}>
+                      {card.full_name}
+                    </p>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       <InfoRow label="ID Number" value={card.member_id} />
                       <InfoRow label="District"  value={`${card.district}, ${card.state}`} />
                       <InfoRow label="Mobile"    value={`+91 ${card.mobile}`} />
@@ -169,14 +190,14 @@ export default function MemberCard() {
 
                   {/* QR */}
                   <div style={{ background: '#fff', padding: '4px', borderRadius: '4px', flexShrink: 0 }}>
-                    <QRCodeCanvas value={`https://jss.org.in/member/${card.member_id}`} size={64} level="M" />
+                    <QRCodeCanvas value={`https://jharkhandsevashakti.org/verify/${card.member_id}`} size={64} level="M" />
                   </div>
                 </div>
 
                 {/* Footer */}
                 <div style={{ position: 'absolute', bottom: '16px', left: '24px', right: '24px', paddingTop: '8px', borderTop: '1px solid rgba(212,175,55,0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '8px', fontWeight: 600 }}>www.jss.org.in</p>
-                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '8px', fontWeight: 600 }}>Joined: {card.joined_at}</p>
+                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '8px', fontWeight: 600, margin: 0, lineHeight: 'normal' }}>jharkhandsevashakti.org</p>
+                  <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: '8px', fontWeight: 600, margin: 0, lineHeight: 'normal' }}>Joined: {card.joined_at}</p>
                 </div>
               </div>
             </div>
@@ -209,9 +230,9 @@ export default function MemberCard() {
 
 function InfoRow({ label, value }) {
   return (
-    <div style={{ display: 'flex', gap: '8px' }}>
-      <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '9px', minWidth: '60px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.02em' }}>{label}:</span>
-      <span style={{ color: 'rgba(255,255,255,0.9)', fontSize: '9px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{value || '—'}</span>
+    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+      <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '10px', minWidth: '65px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.02em', display: 'block', margin: 0, lineHeight: 1.2 }}>{label}:</span>
+      <span style={{ color: '#fff', fontSize: '10px', fontWeight: 700, display: 'block', margin: 0, lineHeight: 1.2 }}>{value || '—'}</span>
     </div>
   );
 }

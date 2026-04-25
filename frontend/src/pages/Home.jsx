@@ -28,6 +28,9 @@ import l8 from '../assets/Binod Yadav.jpeg'
 import l9 from '../assets/Vivek Kumar.jpeg'
 import l10 from '../assets/Yogesh Singh.jpeg'
 import l11 from '../assets/Mr. Abhimanyu Singh.jpeg'
+import l12 from '../assets/Suraj singh-Publicity Minister.jpeg'
+import l13 from '../assets/Rahul Ojha-Campaigner.jpeg'
+import l14 from '../assets/Mr. Dilip Prasad – Secretary.jpeg'
 
 // Data
 const values = [
@@ -57,21 +60,21 @@ const leaders = [
     social: { twitter: '#', fb: '#', ig: '#' },
   },
   {
-    name: 'Mr. Vinod Yadav',
-    role: 'President',
-    img: l8,
-    quote: 'Community development is the heart of our mission in Jharkhand.',
-    bio: 'Mr. Vinod Yadav is a dedicated social worker with years of experience in grass-root level mobilization in Jharkhand. He focuses on community development and social justice for all sections of society.',
-    achievements: ['Grass-root organizer', 'Community development lead', 'Public service veteran', 'Social justice advocate'],
-    social: { twitter: '#', fb: '#', ig: '#' },
-  },
-  {
     name: 'Mr. Yogesh Singh',
-    role: 'Executive President',
+    role: 'President',
     img: l10,
     quote: 'Transparency and efficiency in resources lead to greater social impact.',
     bio: 'Mr. Yogesh Singh manages the executive operations and resources of JSS. His leadership ensures that the organization\'s goals are met with efficiency and transparency for the welfare of Jharkhand.',
     achievements: ['Executive operations lead', 'Resource management expert', 'Transparency advocate', 'Strategic planning member'],
+    social: { twitter: '#', fb: '#', ig: '#' },
+  },
+  {
+    name: 'Mr. Vinod Yadav',
+    role: 'Executive President',
+    img: l8,
+    quote: 'Community development is the heart of our mission in Jharkhand.',
+    bio: 'Mr. Vinod Yadav is a dedicated social worker with years of experience in grass-root level mobilization in Jharkhand. He focuses on community development and social justice for all sections of society.',
+    achievements: ['Grass-root organizer', 'Community development lead', 'Public service veteran', 'Social justice advocate'],
     social: { twitter: '#', fb: '#', ig: '#' },
   },
   {
@@ -121,11 +124,11 @@ const leaders = [
   },
   {
     name: "Dr. Meenakshi Singh",
-    role: "President, Women's Wing",
+    role: "Treasurer",
     img: l2,
-    quote: 'Empowering women is empowering the future of Jharkhand.',
-    bio: 'Dr. Meenakshi Singh is a strong advocate for women\'s rights and empowerment. Under her leadership, the JSS Women Wing has launched multiple initiatives for skill development and safety awareness across Jharkhand.',
-    achievements: ['Empowered 5000+ Women', 'Skill development leader', 'Safety awareness pioneer', 'Women rights activist'],
+    quote: 'Transparency and integrity are the foundations of any successful social movement.',
+    bio: 'Dr. Meenakshi Singh is a strong advocate for organizational transparency and financial integrity. Under her guidance, the JSS has streamlined its resource management and welfare funding.',
+    achievements: ['Financial management expert', 'Resource allocation lead', 'Organizational integrity pioneer', 'Welfare fund coordinator'],
     social: { twitter: '#', fb: '#', ig: '#' },
   },
   {
@@ -138,12 +141,30 @@ const leaders = [
     social: { twitter: '#', fb: '#', ig: '#' },
   },
   {
-    name: 'Mr. Abhimanyu Singh',
-    role: 'Media In-Charge',
-    img: l11,
-    quote: 'Our voice is our strength. We ensure the truth reaches every household.',
-    bio: 'Mr. Abhimanyu Singh is the Media In-Charge of JSS. He is responsible for managing the organization\'s public relations and ensuring that the message of Jharkhand Seva Shakti reaches every corner of the state.',
-    achievements: ['Public relations expert', 'Media strategy lead', 'Digital outreach coordinator', 'Communication specialist'],
+    name: 'Mr. Suraj Singh',
+    role: 'National President',
+    img: l12,
+    quote: 'Spreading the message of service and unity across every corner of Jharkhand.',
+    bio: 'Mr. Suraj Singh is responsible for the publicity and outreach of JSS. He works to ensure that the vision and activities of the organization reach every citizen through various media channels.',
+    achievements: ['Media outreach head', 'Public relations expert', 'Awareness campaign leader', 'Communication strategist'],
+    social: { twitter: '#', fb: '#', ig: '#' },
+  },
+  {
+    name: 'Mr. Rahul Ojha',
+    role: 'Campaigner',
+    img: l13,
+    quote: 'Grassroots mobilization is the key to creating a real impact on the ground.',
+    bio: 'Mr. Rahul Ojha is a dedicated campaigner who focuses on ground-level mobilization and community engagement. He plays a vital role in organizing events and campaigns across the state.',
+    achievements: ['Field campaign lead', 'Community mobilizer', 'Event coordination expert', 'Ground-level activist'],
+    social: { twitter: '#', fb: '#', ig: '#' },
+  },
+  {
+    name: 'Mr. Dilip Prasad',
+    role: 'Secretary',
+    img: l14,
+    quote: 'Effective administration and coordination are the pillars of a strong organization.',
+    bio: 'Mr. Dilip Prasad serves as a Secretary, managing administrative tasks and ensuring smooth coordination between different wings of JSS. His organizational skills are vital for the efficiency of our missions.',
+    achievements: ['Administrative coordinator', 'Operational manager', 'Organizational lead', 'Strategy implementation head'],
     social: { twitter: '#', fb: '#', ig: '#' },
   },
 ]
@@ -306,8 +327,51 @@ export default function Home() {
             <div className="w-24 h-1 bg-gold mx-auto mt-4 rounded-full" />
           </div>
 
-          {/* Responsive Leadership Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-20">
+          {/* Mobile Leadership Stacking (Sticky Effect) */}
+          <div className="md:hidden -mx-4 -mt-12">
+            {leaders.map((l, i) => (
+              <div 
+                key={l.name} 
+                className="sticky top-0 h-[100dvh] w-full overflow-hidden px-[10px]"
+                style={{ zIndex: i }}
+              >
+                <div className="relative h-full w-full">
+                  <img 
+                    src={l.img} 
+                    alt={l.name} 
+                    className={`w-full h-full object-cover ${l.name === 'Mr. Vinod Yadav' ? 'object-[center_25%]' : 'object-top'}`} 
+                  />
+                  {/* Overlay for better text readability */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/20" />
+                  
+                  {/* Content at Bottom - Matching Screenshot Style */}
+                  <div className="absolute inset-x-0 bottom-0 bg-white p-6 pb-12 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] border-t-[3px] border-gold">
+                    <motion.div 
+                      initial={{ y: 20, opacity: 0 }}
+                      whileInView={{ y: 0, opacity: 1 }}
+                      transition={{ duration: 0.4 }}
+                      className="text-left"
+                    >
+                      <h3 className="font-heading font-black text-maroon-900 text-2xl leading-tight mb-1">{l.name}</h3>
+                      <p className="font-body text-gold text-[10px] font-black uppercase tracking-[2.5px] mb-4">{l.role}</p>
+                      
+                      <div className="relative flex gap-3">
+                        <div className="shrink-0 pt-1">
+                          <FaQuoteLeft className="text-gold/20 text-3xl" />
+                        </div>
+                        <p className="font-body text-gray-700 text-sm italic leading-relaxed py-1">
+                          "{l.quote}"
+                        </p>
+                      </div>
+                    </motion.div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop & Tablet Leadership Grid */}
+          <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-20">
             {leaders.map((l, i) => (
               <motion.div
                 key={l.name}
@@ -321,7 +385,7 @@ export default function Home() {
                   <img 
                     src={l.img} 
                     alt={l.name} 
-                    className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${l.name === 'Mr. Vinod Yadav' ? 'object-[center_5%]' : 'object-top'}`}
+                    className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${l.name === 'Mr. Vinod Yadav' ? 'object-[center_25%]' : 'object-top'}`}
                     loading="lazy" 
                     decoding="async" 
                   />

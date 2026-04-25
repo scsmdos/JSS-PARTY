@@ -43,18 +43,18 @@ export default function HeroSlider() {
           }}
           className="absolute inset-0 w-full h-full will-change-transform"
         >
-            <picture className="relative w-full h-screen flex items-center justify-center bg-gray-100">
-              <source media="(max-width: 768px)" srcSet={slides[current].mobile} />
-              <img
-                src={slides[current].desktop}
-                alt={slides[current].alt}
-                loading={current === 0 ? "eager" : "lazy"}
-                fetchpriority={current === 0 ? "high" : "low"}
-                decoding="async"
-                className="w-full h-full object-contain select-none pointer-events-none transition-opacity duration-700"
-              />
-              <div className="absolute inset-0 bg-black/5 pointer-events-none" />
-            </picture>
+          <picture className="relative w-full h-screen flex items-center justify-center bg-gray-100">
+            <source media="(max-width: 768px)" srcSet={slides[current].mobile} />
+            <img
+              src={slides[current].desktop}
+              alt={slides[current].alt}
+              loading={current === 0 ? "eager" : "lazy"}
+              fetchpriority={current === 0 ? "high" : "low"}
+              decoding="async"
+              className="w-full h-full object-contain select-none pointer-events-none transition-opacity duration-700"
+            />
+            <div className="absolute inset-0 bg-black/5 pointer-events-none" />
+          </picture>
         </motion.div>
       </AnimatePresence>
 

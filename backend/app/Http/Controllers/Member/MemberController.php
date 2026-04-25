@@ -20,13 +20,10 @@ class MemberController extends Controller
         ]);
 
         $member = $request->user();
-        
-        // Auto set active if they finish personal + location
-        $wasPending = $member->status === 'pending';
         $member->update($validated);
         
-        if ($wasPending && $member->state && $member->district) {
-            $member->update(['status' => 'active', 'joined_at' => now(), 'membership_valid_until' => now()->addYears(2)]);
+        if ($member->status === 'pending' && $member->state && $member->district) {
+            $member->update(['status' => 'active', 'joined_at' => $member->joined_at ?? now(), 'membership_valid_until' => $member->membership_valid_until ?? now()->addYears(2)]);
         }
 
         return response()->json(['message' => 'Personal info updated successfully']);
@@ -45,11 +42,10 @@ class MemberController extends Controller
         ]);
 
         $member = $request->user();
-        $wasPending = $member->status === 'pending';
         $member->update($validated);
 
-        if ($wasPending && $member->full_name) {
-            $member->update(['status' => 'active', 'joined_at' => now(), 'membership_valid_until' => now()->addYears(2)]);
+        if ($member->status === 'pending' && $member->full_name) {
+            $member->update(['status' => 'active', 'joined_at' => $member->joined_at ?? now(), 'membership_valid_until' => $member->membership_valid_until ?? now()->addYears(2)]);
 
             // Award points to referrer (10 points per successful referral)
             if ($member->referred_by) {
@@ -133,14 +129,14 @@ class MemberController extends Controller
     public function getCard(Request $request) {
         $user = $request->user();
         $data = [
-            'member_id'  => $user->status === 'active' ? $user->member_id : null,
+            'member_id'  => $user->member_id,
             'full_name'  => $user->full_name,
             'mobile'     => $user->mobile,
             'state'      => $user->state,
             'district'   => $user->district,
             'assembly'   => $user->assembly,
-            'joined_at'  => $user->joined_at ? $user->joined_at->format('d M Y') : null,
-            'valid_until' => $user->membership_valid_until ? $user->membership_valid_until->format('M Y') : null,
+            'joined_at'  => $user->joined_at ? $user->joined_at->format('d M Y') : now()->format('d M Y'),
+            'valid_until' => $user->membership_valid_until ? $user->membership_valid_until->format('M Y') : now()->addYears(2)->format('M Y'),
             'photo_url'  => $user->profile_photo ? asset('storage/' . $user->profile_photo) : null,
         ];
         return response()->json(['data' => $data]);

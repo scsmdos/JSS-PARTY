@@ -59,7 +59,9 @@ Route::middleware(['auth:sanctum', 'type.admin'])->group(function () {
     Route::get('/admin/filters', [AdminMemberController::class, 'filterOptions']);
 });
 
-// ── Common (Locations mock) ─────────────────────────────────────────────────
+// ── Public Routes ───────────────────────────────────────────────────────────
+Route::get('/verify/{member_id}', [AdminMemberController::class, 'verifyMember']);
+
 Route::get('/locations/districts', function(Request $request) {
     // In real app, load from DB. Here just mock array for demo
     return response()->json(['data' => ['Patna', 'Gaya', 'Muzaffarpur', 'Bhagalpur']]);

@@ -3,8 +3,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { FiPhone, FiShield, FiArrowRight, FiRefreshCw, FiCheckCircle, FiUser } from 'react-icons/fi';
 import toast from 'react-hot-toast';
-import { sendOtp, verifyOtp, savePersonal, getMe } from '../../api/memberApi';
+import { verifyFirebase, savePersonal, getMe } from '../../api/memberApi';
 import { useAuth } from '../../contexts/AuthContext';
+import { auth } from '../../firebase';
+import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
 import logo from '../../assets/logo.png';
 import logotext from '../../assets/logotext.png';
 
@@ -20,6 +22,8 @@ export default function MemberLogin() {
   const [regData, setRegData] = useState({ full_name: '', email: '', gender: '', dob: '' });
   const [loading, setLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [confirmationResult, setConfirmationResult] = useState(null);
+  const recaptchaRef           = useRef(null);
   const inputRefs             = useRef([]);
   const { register, handleSubmit, formState: { errors } } = useForm();
 
@@ -49,12 +53,55 @@ export default function MemberLogin() {
     return () => clearTimeout(t);
   }, [cooldown]);
 
-  // ── Registration Disabled (Coming Soon) ──────────────────────────────────
+  // ── Handle Firebase OTP ──────────────────────────────────────────────────
+  const setupRecaptcha = () => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+        callback: () => {},
+        'expired-callback': () => {
+             toast.error('reCAPTCHA expired. Please try again.');
+        }
+      });
+    }
+  };
+
   const handleSendOtp = async ({ phone }) => {
-    toast.error('Member Registration feature is coming soon!', {
-      icon: '🚀',
-      duration: 4000
-    });
+    setLoading(true);
+    try {
+      setupRecaptcha();
+      const appVerifier = window.recaptchaVerifier;
+      const formattedPhone = `+91${phone}`;
+      
+      const confirmation = await signInWithPhoneNumber(auth, formattedPhone, appVerifier);
+      setConfirmationResult(confirmation);
+      
+      setMobile(phone);
+      setStep('otp');
+      setCooldown(RESEND_COOLDOWN);
+      toast.success('OTP sent successfully!');
+    } catch (err) {
+      console.error("Firebase Auth Error:", err);
+      
+      let msg = 'Failed to send OTP. Please try again.';
+      if (err.code === 'auth/invalid-phone-number') msg = 'Invalid phone number format.';
+      if (err.code === 'auth/too-many-requests') msg = 'Too many requests. Try again later.';
+      if (err.code === 'auth/unauthorized-domain') msg = 'This domain (localhost) is not authorized in Firebase Console.';
+      
+      toast.error(`${msg} (${err.code || 'Unknown Error'})`, { duration: 6000 });
+
+      if (window.recaptchaVerifier) {
+        try {
+          window.recaptchaVerifier.render().then(widgetId => {
+            if (window.grecaptcha) window.grecaptcha.reset(widgetId);
+          });
+        } catch (e) {
+          window.recaptchaVerifier = null; // Force recreation next time
+        }
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   // ── OTP Input Handling ────────────────────────────────────────────────────
@@ -72,17 +119,23 @@ export default function MemberLogin() {
     }
   };
 
-  // ── Verify OTP (Backend) ────────────────────────────────────────────────
+  // ── Verify OTP (Firebase + Backend) ──────────────────────────────────────
   const handleVerifyOtp = async () => {
     const otp = otpDigits.join('');
     if (otp.length < 6) { toast.error('Please enter 6-digit OTP'); return; }
+    if (!confirmationResult) { toast.error('Session expired. Please request OTP again.'); return; }
     
     setLoading(true);
     try {
-      const res = await verifyOtp(mobile, otp, referralCode);
+      // 1. Verify with Firebase
+      const result = await confirmationResult.confirm(otp);
+      const idToken = await result.user.getIdToken();
+
+      // 2. Verify with Backend & Get Auth Token
+      const res = await verifyFirebase(idToken, referralCode);
       
       login(res.data.token, res.data.member);
-      toast.success('Mobile Verified');
+      toast.success('OTP Successfully Verified');
       
       if (!res.data.member.full_name) {
         setStep('register');
@@ -212,7 +265,7 @@ export default function MemberLogin() {
               </div>
 
               {/* OTP Boxes */}
-              <div className="flex gap-3 mb-6 justify-center">
+              <div className="flex gap-2 mb-6 justify-center">
                 {otpDigits.map((digit, i) => (
                   <input
                     key={i}
@@ -222,7 +275,7 @@ export default function MemberLogin() {
                     value={digit}
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                    className="w-12 h-14 text-center text-xl font-heading font-black border border-gray-100 bg-gray-50 rounded-xl focus:bg-white focus:border-maroon focus:ring-4 focus:ring-maroon-light focus:outline-none transition-all shadow-sm"
+                    className="w-10 h-12 text-center text-lg font-heading font-black border border-gray-100 bg-gray-50 rounded-lg focus:bg-white focus:border-maroon focus:ring-4 focus:ring-maroon-light focus:outline-none transition-all shadow-sm"
                   />
                 ))}
               </div>
@@ -348,6 +401,9 @@ export default function MemberLogin() {
             </div>
           )}
         </div>
+        
+        {/* Invisible reCAPTCHA container must remain in DOM at all times */}
+        <div id="recaptcha-container"></div>
       </div>
     </div>
   );

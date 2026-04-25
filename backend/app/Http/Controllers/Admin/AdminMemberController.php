@@ -130,4 +130,24 @@ class AdminMemberController extends Controller
 
         return response()->json(['data' => $data]);
     }
+
+    public function verifyMember($member_id)
+    {
+        $member = Member::where('member_id', $member_id)->first();
+        if (!$member) {
+            return response()->json(['message' => 'Member not found'], 404);
+        }
+
+        return response()->json([
+            'data' => [
+                'member_id' => $member->member_id,
+                'full_name' => $member->full_name ?: 'Unknown Member',
+                'status'    => $member->status,
+                'district'  => $member->district ?: 'Not Provided',
+                'state'     => $member->state ?: 'Not Provided',
+                'photo_url' => $member->photo_url,
+                'joined_at' => $member->joined_at ? $member->joined_at->format('d M Y') : ($member->created_at ? $member->created_at->format('d M Y') : now()->format('d M Y')),
+            ]
+        ]);
+    }
 }

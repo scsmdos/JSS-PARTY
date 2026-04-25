@@ -16,12 +16,19 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Create Default Admin if doesn't exist
-        if (\App\Models\Admin::count() === 0) {
+        $admin = \App\Models\Admin::first();
+        if (!$admin) {
             \App\Models\Admin::create([
-                'name' => 'LKP Admin',
-                'email' => 'lokkalyanparty@gmail.com',
-                'password' => \Hash::make('Patna@2026'),
+                'name' => 'JSS Admin',
+                'email' => 'jharkhandsevashakti@gmail.com',
+                'password' => \Hash::make('Ranchi@2026'),
                 'role' => 'super_admin',
+            ]);
+        } else {
+            $admin->update([
+                'name' => 'JSS Admin',
+                'email' => 'jharkhandsevashakti@gmail.com',
+                'password' => \Hash::make('Ranchi@2026'),
             ]);
         }
     }

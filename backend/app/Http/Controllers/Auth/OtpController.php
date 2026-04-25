@@ -17,11 +17,8 @@ class OtpController extends Controller
         $mobile = $request->mobile;
         $fast2smsKey = trim(config('services.fast2sms.key'));
 
-        $otp = rand(100000, 999999);
-
-        if (!$fast2smsKey && app()->environment('local')) {
-            $otp = '123456';
-        }
+        // Use fixed OTP for local development if needed, or random
+        $otp = app()->environment('local') ? '123456' : rand(100000, 999999);
 
         // Clean up old tokens to prevent DB bloat
         OtpToken::where('mobile', $mobile)->delete();
@@ -32,7 +29,9 @@ class OtpController extends Controller
             'expires_at' => now()->addMinutes(10),
         ]);
 
-        if ($fast2smsKey) {
+        // Only attempt to send SMS if NOT in local environment OR if explicitly desired
+        // For development, we usually want to skip real SMS to save credits/time
+        if ($fast2smsKey && !app()->environment('local')) {
             try {
                 $response = Http::get('https://www.fast2sms.com/dev/bulkV2', [
                     'authorization' => $fast2smsKey,
@@ -47,6 +46,7 @@ class OtpController extends Controller
                 if (!$response->successful() || (isset($resBody['return']) && !$resBody['return'])) {
                     $errorMsg = $resBody['message'] ?? 'SMS API Error';
                     \Log::error("Fast2SMS API Error: " . $errorMsg, $resBody);
+                    // In production, we might want to return error, but let's be careful
                     return response()->json(['message' => 'SMS Gateway Error: ' . $errorMsg], 500);
                 }
             } catch (\Exception $e) {
@@ -56,7 +56,7 @@ class OtpController extends Controller
         }
 
         return response()->json([
-            'message' => 'OTP sent successfully',
+            'message' => 'OTP sent successfully' . (app()->environment('local') ? ' (Development Mode)' : ''),
             'dev_otp' => app()->environment('local') ? $otp : null,
         ]);
     }

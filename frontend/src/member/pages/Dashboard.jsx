@@ -4,32 +4,29 @@ import { FiUser, FiMapPin, FiUsers, FiShare2, FiCreditCard, FiCheckCircle, FiAle
 import { useAuth } from '../../contexts/AuthContext';
 
 const SECTIONS = [
-  { key: 'personal', label: 'Personal Info',    icon: FiUser,       to: '/member/profile' },
-  { key: 'location', label: 'Location Details', icon: FiMapPin,     to: '/member/location' },
-  { key: 'family',   label: 'Family Members',   icon: FiUsers,      to: '/member/family' },
-  { key: 'social',   label: 'Social Media',     icon: FiShare2,     to: '/member/social' },
-  { key: 'card',     label: 'Membership Card',  icon: FiCreditCard, to: '/member/card' },
+  { key: 'personal', label: 'Personal Info', icon: FiUser, to: '/member/profile' },
+  { key: 'location', label: 'Location Details', icon: FiMapPin, to: '/member/location' },
+  { key: 'family', label: 'Family Members', icon: FiUsers, to: '/member/family' },
+  { key: 'social', label: 'Social Media', icon: FiShare2, to: '/member/social' },
+  { key: 'card', label: 'Membership Card', icon: FiCreditCard, to: '/member/card' },
 ];
 
 export default function MemberDashboard() {
   const { member } = useAuth();
 
-  // Calculate profile completion
-  const isPersonalDone = !!(
-    member?.full_name && 
-    member?.dob && 
-    member?.gender && 
-    member?.occupation && 
-    member?.email && 
-    member?.voter_id && 
-    member?.photo_url
-  );
+  // Calculate profile completion (5 steps = 20% each)
+  const isBasicInfoDone = !!(member?.full_name && member?.dob && member?.gender && member?.occupation && member?.email && member?.voter_id);
+  const isAddressDone = !!(member?.state && member?.district && member?.block && member?.village_ward);
+  const isPhotoDone = !!member?.photo_url;
+  const isFamilyDone = !!(member?.family_members_count > 0);
+  const isSocialDone = !!(member?.social_profiles_count > 0);
 
   const completion = [
-    isPersonalDone,
-    !!(member?.state && member?.district),
-    !!(member?.family_members_count > 0),
-    !!(member?.social_profiles_count > 0),
+    isBasicInfoDone,
+    isAddressDone,
+    isPhotoDone,
+    isFamilyDone,
+    isSocialDone,
   ];
   const completedCount = completion.filter(Boolean).length;
   const percentage = Math.round((completedCount / completion.length) * 100);
@@ -48,9 +45,9 @@ export default function MemberDashboard() {
             style={{ width: `${percentage}%` }}
           />
         </div>
-        {percentage < 100 && (
+        {percentage < 80 && (
           <p className="text-xs text-gray-400 font-medium font-body mt-3 bg-gray-50 p-2 rounded-lg inline-block border border-gray-100">
-             Complete your profile to generate your Membership Card
+            Complete at least 80% of your profile to generate your Membership Card
           </p>
         )}
       </div>
@@ -58,17 +55,26 @@ export default function MemberDashboard() {
       {/* Quick Links Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {SECTIONS.map(({ key, label, icon: Icon, to }) => {
-          const done = key === 'personal' ? isPersonalDone
-                     : key === 'location' ? !!(member?.state && member?.district)
-                     : key === 'family'   ? !!(member?.family_members_count > 0)
-                     : key === 'social'   ? !!(member?.social_profiles_count > 0)
-                     : key === 'card'     ? percentage === 100
-                     : false;
+          const done = key === 'personal' ? isBasicInfoDone
+            : key === 'location' ? isAddressDone
+              : key === 'family' ? isFamilyDone
+                : key === 'social' ? isSocialDone
+                  : key === 'card' ? percentage >= 80
+                    : false;
           return (
             <Link
               key={key}
-              to={to}
-              className="bg-white border border-gray-100 p-5 shadow-sm rounded-2xl hover:border-maroon-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex items-start gap-4 ring-1 ring-black/5"
+              to={key === 'card' && percentage < 80 ? '#' : to}
+              onClick={(e) => {
+                if (key === 'card' && percentage < 80) {
+                  e.preventDefault();
+                  alert('Please complete at least 80% of your profile to access your Membership Card.');
+                }
+              }}
+              className={`bg-white border p-5 shadow-sm rounded-2xl hover:shadow-xl transition-all duration-300 group flex items-start gap-4 ring-1 ring-black/5 ${key === 'card' && percentage < 80
+                  ? 'border-gray-200 opacity-75 cursor-not-allowed'
+                  : 'border-gray-100 hover:border-maroon-200 hover:-translate-y-1'
+                }`}
             >
               <div className="w-12 h-12 bg-maroon-50 rounded-xl flex items-center justify-center group-hover:bg-maroon-light transition-colors shrink-0">
                 <Icon className="text-maroon" size={20} />
@@ -90,11 +96,11 @@ export default function MemberDashboard() {
 
       {/* Status Badge */}
       <div className="bg-white border border-gray-100 p-5 shadow-sm rounded-2xl flex items-center gap-4 border-l-4 border-l-maroon">
-        <div className={`w-3 h-3 rounded-full animate-pulse ${member?.status === 'active' ? 'bg-maroon-light shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'}`} />
+        <div className="w-3 h-3 rounded-full animate-pulse bg-maroon-light shadow-[0_0_8px_rgba(34,197,94,0.5)]" />
         <p className="text-sm font-medium font-body text-gray-700">
           Membership Status:{' '}
-          <span className={`font-bold ml-1 px-2 py-0.5 rounded text-xs uppercase ${member?.status === 'active' ? 'bg-maroon-50 text-maroon' : 'bg-amber-50 text-amber-700'}`}>
-            {member?.status === 'active' ? 'Active' : 'Pending Approval'}
+          <span className="font-bold ml-1 px-2 py-0.5 rounded text-xs uppercase bg-maroon-50 text-maroon">
+            Active
           </span>
         </p>
       </div>

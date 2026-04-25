@@ -143,7 +143,11 @@ export default function Footer() {
       <div className="border-t border-white/5 mx-4">
         <div className="max-w-7xl mx-auto py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-center">
           <p className="font-body text-white/40 text-xs text-center md:text-left">
-            © {year} Jharkhand Seva Shakti. All rights reserved.
+            © {year} Jharkhand Seva Shakti. All rights reserved. 
+            <span className="hidden md:inline"> | </span>
+            <br className="md:hidden" />
+            Made by{' '}
+            <a href="https://techinovant.com/" target="_blank" rel="noopener noreferrer" className="text-gold hover:text-white transition-colors font-bold">Techinovant Pvt. Ltd.</a>
           </p>
           <div className="flex gap-6 justify-center md:justify-end">
             <a href="#" className="font-body text-white/40 text-xs hover:text-gold transition-colors">Privacy Policy</a>
